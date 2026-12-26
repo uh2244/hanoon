@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Something | Just For You, Hanoon</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Amiri, Cairo, Great Vibes, Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        burgundy: {
+                            950: '#24070f',
+                            900: '#3a0d19',
+                            800: '#4a1121',
+                            700: '#5e172a',
+                        },
+                        gold: {
+                            200: '#faf0ca',
+                            300: '#f3e5ab',
+                            400: '#e2c567',
+                            500: '#d4af37',
+                            600: '#a88725',
+                        }
+                    },
+                    fontFamily: {
+                        'amiri': ['Amiri', 'serif'],
+                        'cairo': ['Cairo', 'sans-serif'],
+                        'script': ['Great Vibes', 'cursive'],
+                        'serif-en': ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at top center, #4a1121 0%, #3a0d19 45%, #24070f 100%);
+            background-attachment: fixed;
+            color: #f3e5ab;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        body.locked {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Background gold sparkle & confetti canvas */
+        #sparkle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #24070f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5e172a;
+            border-radius: 4px;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+        }
+
+        /* Animated Envelope */
+        .envelope-container {
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: floatEnvelope 4s ease-in-out infinite;
+        }
+        @keyframes floatEnvelope {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+        .envelope-flap {
+            transform-origin: 100px 21px;
+            transition: transform 0.7s ease-in-out;
+        }
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        /* Wrong password shake */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake {
+            animation: shake 0.45s ease-in-out;
+        }
+
+        /* Smooth reveal */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-reveal {
+            animation: fadeInUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .gold-glow {
+            text-shadow: 0 0 18px rgba(212, 175, 55, 0.4);
+        }
+
+        .gold-input:focus {
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.28);
+            border-color: #d4af37;
+        }
+
+        /* Memory Card hover */
+        .memory-card {
+            background: linear-gradient(145deg, rgba(58, 13, 25, 0.92), rgba(36, 7, 15, 0.96));
+            border: 1px solid rgba(212, 175, 55, 0.38);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+        }
+        .memory-card:hover {
+            transform: translateY(-6px) rotate(0deg) !important;
+            border-color: rgba(243, 229, 171, 0.9);
+            box-shadow: 0 20px 42px rgba(0, 0, 0, 0.65), 0 0 18px rgba(212, 175, 55, 0.22);
+        }
+
+        /* 3D Flip Cards */
+        .flip-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.25rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Interactive Portrait Hotspots & Cards */
+        @keyframes pulseGold {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7), 0 0 12px rgba(243, 229, 171, 0.6);
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(212, 175, 55, 0), 0 0 18px rgba(243, 229, 171, 0.9);
+                transform: translate(-50%, -50%) scale(1.12);
+            }
+        }
+        .portrait-dot {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            animation: pulseGold 2.6s ease-in-out infinite;
+            transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+            cursor: pointer;
+        }
+        .portrait-dot.active {
+            background: #f3e5ab !important;
+            color: #24070f !important;
+            transform: translate(-50%, -50%) scale(1.25) !important;
+            box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.35), 0 0 22px rgba(243, 229, 171, 0.95) !important;
+        }
+        .poetic-feature-card {
+            transition: all 0.35s ease;
+        }
+        .poetic-feature-card.active {
+            border-color: #f3e5ab !important;
+            background: rgba(94, 23, 42, 0.92) !important;
+            box-shadow: 0 0 22px rgba(212, 175, 55, 0.32) !important;
+            transform: translateY(-2px);
+        }
+        .portrait-arrow {
+            transition: stroke 0.35s ease, stroke-width 0.35s ease, opacity 0.35s ease;
+        }
+        .portrait-arrow.active {
+            stroke: #faf0ca !important;
+            stroke-width: 2.5 !important;
+            opacity: 1 !important;
+            filter: drop-shadow(0 0 6px rgba(243, 229, 171, 0.8));
+        }
+    </style>
+</head>
+<body class="locked min-h-screen relative selection:bg-gold-500 selection:text-burgundy-950">
+
+    <!-- Floating Gold Sparkles & Confetti Canvas -->
+    <canvas id="sparkle-canvas"></canvas>
+
+    <!-- ==========================================
+         1. LOCK SCREEN (شاشة القفل)
+    =========================================== -->
+    <section id="lock-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-5 py-8 overflow-y-auto transition-all duration-1000"
+             style="background: radial-gradient(circle at center, #3a0d19 0%, #24070f 70%, #19040a 100%);">
+
+        <div class="w-full max-w-md flex flex-col items-center text-center relative z-10 my-auto">
+
+            <!-- Animated Golden/Burgundy Envelope Icon -->
+            <div id="envelope-wrapper" class="envelope-container mb-5 cursor-pointer" onclick="document.getElementById('password-input').focus()">
+                <svg width="160" height="114" viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_14px_26px_rgba(0,0,0,0.65)]">
+                    <!-- Envelope Body -->
+                    <rect x="10" y="20" width="180" height="110" rx="9" fill="#4a1121" stroke="#d4af37" stroke-width="2.2"/>
+                    <!-- Bottom Triangle Fold -->
+                    <path d="M12 128 L100 68 L188 128" fill="#3a0d19" stroke="#d4af37" stroke-width="1.4" stroke-opacity="0.75"/>
+                    <!-- Side Folds -->
+                    <path d="M12 22 L88 76 L12 128" stroke="#f3e5ab" stroke-width="1.1" stroke-opacity="0.45"/>
+                    <path d="M188 22 L112 76 L188 128" stroke="#f3e5ab" stroke-width="1.1" stroke-opacity="0.45"/>
+                    <!-- Top Animated Flap -->
+                    <g class="envelope-flap">
+                        <path d="M11 21 L100 84 L189 21 Z" fill="#5e172a" stroke="#f3e5ab" stroke-width="1.8" stroke-linejoin="round"/>
+                        <!-- Gold Heart Seal -->
+                        <circle cx="100" cy="76" r="10.5" fill="#24070f" stroke="#d4af37" stroke-width="1.4"/>
+                        <path d="M100 80.5 L96.5 77 C95 75.5 95 73 97 72 C98.2 71.4 99.4 72 100 73 C100.6 72 101.8 71.4 103 72 C105 73 105 75.5 103.5 77 L100 80.5 Z" fill="#f3e5ab"/>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Subtle English Subtitle -->
+            <p class="font-serif-en text-[11px] tracking-[0.26em] text-gold-300/80 uppercase mb-1" dir="ltr">
+                A little something just for you
+            </p>
+
+            <!-- Script Title -->
+            <h1 class="font-script text-5xl text-gold-400 gold-glow leading-tight mb-2" dir="ltr">
+                just for you
+            </h1>
+
+            <!-- Elegant Frame with Exact Welcome Message -->
+            <div class="w-full p-[1.5px] rounded-2xl bg-gradient-to-br from-gold-300/70 via-gold-500/30 to-gold-400/60 shadow-[0_12px_30px_rgba(0,0,0,0.45)] mb-5">
+                <div class="rounded-[15px] bg-[#24070f]/90 backdrop-blur-sm px-5 py-4 relative">
+                    <div class="absolute top-2.5 right-2.5 w-4 h-4 border-t border-r border-gold-400/50 rounded-tr"></div>
+                    <div class="absolute bottom-2.5 left-2.5 w-4 h-4 border-b border-l border-gold-400/50 rounded-bl"></div>
+                    <p id="display-welcome" class="font-amiri text-base sm:text-lg text-gold-300/95 leading-[1.85] whitespace-pre-line text-center"></p>
+                </div>
+            </div>
+
+            <!-- Unlock Form -->
+            <form id="unlock-form" class="w-full flex flex-col items-center gap-3">
+                <div class="w-full relative">
+                    <input
+                        type="password"
+                        id="password-input"
+                        placeholder="أدخلي كلمة السر..."
+                        autocomplete="off"
+                        dir="ltr"
+                        class="gold-input w-full py-3.5 px-6 rounded-full bg-burgundy-900/75 border border-gold-500/50 text-center text-gold-200 placeholder-gold-300/45 font-cairo tracking-widest outline-none transition-all duration-300 text-base"
+                    >
+                </div>
+
+                <p id="error-msg" class="text-rose-300 text-xs font-cairo h-4 opacity-0 transition-opacity duration-300">
+                    كلمة السر غير صحيحة، جربي التلميح تحت يا جميلة ✨
+                </p>
+
+                <button
+                    type="submit"
+                    class="px-10 py-3.5 rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-500 hover:from-gold-400 hover:to-gold-300 text-burgundy-950 font-cairo text-sm sm:text-base font-bold transition-all duration-300 shadow-[0_0_25px_rgba(212,175,55,0.35)] hover:shadow-[0_0_32px_rgba(243,229,171,0.5)] active:scale-95 flex items-center gap-2"
+                >
+                    <span>افتحي هديتك 🎁</span>
+                </button>
+            </form>
+
+            <!-- Hint Button & Text -->
+            <div class="mt-5 flex flex-col items-center">
+                <button type="button" onclick="toggleHint()" class="text-xs text-gold-300/70 hover:text-gold-300 transition underline underline-offset-4 decoration-gold-500/40 font-cairo p-2">
+                    نسيتي كلمة السر؟ اضغطي هنا
+                </button>
+                <p id="hint-text" class="mt-1 px-4 py-1.5 rounded-full bg-burgundy-900/80 border border-gold-500/35 text-xs text-gold-300 font-cairo hidden animate-reveal">
+                    تلميح: أكثر كلمة تليق بيكِ وبصداقتنا ❤️
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         MAIN UNLOCKED WEBSITE
+    =========================================== -->
+    <main id="main-content" class="relative z-10 min-h-screen opacity-0 pointer-events-none transition-opacity duration-1000 pb-28">
+
+        <!-- Sticky Navigation -->
+        <nav class="sticky top-0 z-30 w-full px-4 py-3 bg-burgundy-950/80 backdrop-blur-md border-b border-gold-500/20">
+            <div class="max-w-4xl mx-auto flex items-center justify-center flex-wrap gap-2 sm:gap-5 text-xs sm:text-sm font-cairo text-gold-300/85">
+                <a href="#letter-section" class="hover:text-gold-400 transition px-2 py-1">رسالة عيد الميلاد</a>
+                <span class="text-gold-500/35">•</span>
+                <a href="#portrait-poetry-section" class="hover:text-gold-400 transition px-2 py-1">كل تفصيلة فيكِ</a>
+                <span class="text-gold-500/35">•</span>
+                <a href="#poetry-section" class="hover:text-gold-400 transition px-2 py-1">كلمات من القلب</a>
+                <span class="text-gold-500/35">•</span>
+                <a href="#gallery-section" class="hover:text-gold-400 transition px-2 py-1">معرض الذكريات</a>
+                <span class="text-gold-500/35">•</span>
+                <a href="#capsule-section" class="hover:text-gold-400 transition px-2 py-1">كبسولة رسائل</a>
+                <span class="text-gold-500/35">•</span>
+                <a href="#surprise-section" class="hover:text-gold-400 transition px-2 py-1">المفاجأة 🎁</a>
+            </div>
+        </nav>
+
+        <!-- Hero Header -->
+        <header class="max-w-3xl mx-auto px-6 pt-12 pb-12 text-center animate-reveal">
+            <div class="inline-flex items-center gap-3 px-5 py-1.5 rounded-full border border-gold-500/40 bg-burgundy-900/70 backdrop-blur-sm mb-5">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                <span class="font-serif-en text-[11px] tracking-[0.28em] text-gold-300 uppercase" dir="ltr">Happy Birthday</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+            </div>
+
+            <p class="font-script text-4xl sm:text-5xl text-gold-400 gold-glow mb-2" dir="ltr">
+                happy birthday
+            </p>
+            <h1 class="font-amiri text-3xl sm:text-5xl font-bold text-gold-300 leading-snug mb-4">
+                كل عام وأنتِ بخير يا Hanoon ✨
+            </h1>
+            <p class="font-cairo text-sm sm:text-base text-gold-300/80 max-w-xl mx-auto leading-relaxed">
+                هذا المكان الصغير صُمم خصيصاً لكِ، ليحفظ جزءاً بسيطاً من حبي وامتناني لوجودكِ في حياتي.
+            </p>
+
+            <!-- Ornate Divider -->
+            <div class="flex items-center justify-center gap-4 mt-8">
+                <div class="h-[1px] w-16 sm:w-28 bg-gradient-to-l from-gold-500/60 to-transparent"></div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="text-gold-400">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor" opacity="0.9"/>
+                </svg>
+                <div class="h-[1px] w-16 sm:w-28 bg-gradient-to-r from-gold-500/60 to-transparent"></div>
+            </div>
+        </header>
+
+        <!-- ==========================================
+             2. MAIN LETTER SECTION (رسالة عيد الميلاد)
+        =========================================== -->
+        <section id="letter-section" class="max-w-2xl mx-auto px-5 sm:px-6 mb-24 scroll-mt-20">
+            <div class="relative p-[2px] rounded-3xl bg-gradient-to-br from-gold-300/75 via-gold-500/25 to-gold-500/60 shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
+                <div class="rounded-[22px] bg-[#24070f]/95 backdrop-blur-md p-7 sm:p-11 relative overflow-hidden">
+                    <div class="absolute top-4 right-4 w-8 h-8 border-t border-r border-gold-400/60 rounded-tr-lg"></div>
+                    <div class="absolute bottom-4 left-4 w-8 h-8 border-b border-l border-gold-400/60 rounded-bl-lg"></div>
+
+                    <div class="flex items-center gap-3 mb-6">
+                        <span class="text-gold-400 text-2xl">💌</span>
+                        <h2 class="font-amiri text-2xl sm:text-3xl text-gold-400 font-bold">رسالة عيد الميلاد</h2>
+                    </div>
+
+                    <div id="display-letter" class="font-amiri text-lg sm:text-xl text-gold-200/95 leading-[2.15] whitespace-pre-line text-justify"></div>
+
+                    <div class="my-8 flex items-center justify-center gap-3">
+                        <div class="h-[1px] w-16 bg-gradient-to-l from-gold-500/45 to-transparent"></div>
+                        <span class="text-gold-400/70 text-xs">✦</span>
+                        <div class="h-[1px] w-16 bg-gradient-to-r from-gold-500/45 to-transparent"></div>
+                    </div>
+
+                    <div id="display-deep-letter" class="font-amiri text-lg sm:text-xl text-gold-200/95 leading-[2.15] whitespace-pre-line text-justify"></div>
+
+                    <div class="mt-8 pt-6 border-t border-gold-500/20 flex items-center justify-between">
+                        <span class="font-script text-2xl text-gold-400/90" dir="ltr">with love, always</span>
+                        <span id="display-signature" class="font-amiri text-gold-300/85 text-base">سيمي ♡</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             2.5. INTERACTIVE PORTRAIT POETRY SECTION
+             (حَنُون.. كُلُّ تَفْصِيلَةٍ فِيكِ قَصِيدَة ✨)
+        =========================================== -->
+        <section id="portrait-poetry-section" class="max-w-6xl mx-auto px-3 sm:px-6 mb-24 scroll-mt-20">
+            <div class="text-center mb-8 sm:mb-10">
+                <p class="font-serif-en text-[11px] tracking-[0.28em] text-gold-400/80 uppercase mb-1" dir="ltr">Every Detail Is A Poem</p>
+                <h2 class="font-amiri text-3xl sm:text-4xl text-gold-300 font-bold mb-2">حَنُون.. كُلُّ تَفْصِيلَةٍ فِيكِ قَصِيدَة ✨</h2>
+                <p class="font-cairo text-xs sm:text-sm text-gold-300/75">اضغطي على أي نقطة ذهبية لتتوهج القصيدة الخاصة بها</p>
+            </div>
+
+            <!-- Interactive Stage: Unified 3-column layout on ALL screens (mobile, tablet, desktop) -->
+            <div class="relative rounded-3xl p-[2px] bg-gradient-to-br from-gold-300/65 via-gold-500/25 to-gold-400/60 shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
+                <div id="portrait-stage" class="rounded-[22px] bg-gradient-to-b from-[#3a0d19]/95 to-[#24070f]/95 px-2 py-5 sm:p-6 lg:p-10 relative overflow-hidden">
+
+                    <!-- Dynamic Curved Golden SVG Arrows Overlay (Visible on ALL screens) -->
+                    <svg id="portrait-arrows-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible">
+                        <defs>
+                            <marker id="gold-arrowhead" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                                <path d="M0,0.8 L6,3.5 L0,6.2 Z" fill="#f3e5ab" />
+                            </marker>
+                            <filter id="gold-glow-filter" x="-20%" y="-20%" width="140%" height="140%">
+                                <feGaussianBlur stdDeviation="2" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <!-- Paths updated dynamically by JS via getBoundingClientRect -->
+                        <path id="arrow-forehead" class="portrait-arrow" fill="none" stroke="#e2c567" stroke-width="1.6" stroke-opacity="0.88" filter="url(#gold-glow-filter)" marker-end="url(#gold-arrowhead)"/>
+                        <path id="arrow-cheeks" class="portrait-arrow" fill="none" stroke="#e2c567" stroke-width="1.6" stroke-opacity="0.88" filter="url(#gold-glow-filter)" marker-end="url(#gold-arrowhead)"/>
+                        <path id="arrow-hair" class="portrait-arrow" fill="none" stroke="#e2c567" stroke-width="1.6" stroke-opacity="0.88" filter="url(#gold-glow-filter)" marker-end="url(#gold-arrowhead)"/>
+                        <path id="arrow-eyes" class="portrait-arrow" fill="none" stroke="#e2c567" stroke-width="1.6" stroke-opacity="0.88" filter="url(#gold-glow-filter)" marker-end="url(#gold-arrowhead)"/>
+                        <path id="arrow-smile" class="portrait-arrow" fill="none" stroke="#e2c567" stroke-width="1.6" stroke-opacity="0.88" filter="url(#gold-glow-filter)" marker-end="url(#gold-arrowhead)"/>
+                        <path id="arrow-soul" class="portrait-arrow" fill="none" stroke="#e2c567" stroke-width="1.6" stroke-opacity="0.88" filter="url(#gold-glow-filter)" marker-end="url(#gold-arrowhead)"/>
+                    </svg>
+
+                    <!-- Always 3 columns (RTL: col 1 = right, col 2 = center photo, col 3 = left) -->
+                    <div class="grid grid-cols-12 gap-1.5 sm:gap-4 lg:gap-6 items-center relative z-30">
+
+                        <!-- Right Side Cards (RTL first column: الجبين، الوجنتان، الشعر) -->
+                        <div class="col-span-3 flex flex-col justify-between gap-3 sm:gap-6">
+                            <div id="card-forehead" onclick="highlightFeature('forehead')" class="poetic-feature-card cursor-pointer rounded-xl sm:rounded-2xl p-1.5 sm:p-3.5 bg-burgundy-950/90 border border-gold-500/45 text-right backdrop-blur-sm">
+                                <div class="flex items-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
+                                    <span class="w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0 rounded-full bg-gold-500/25 border border-gold-400/70 text-gold-300 text-[8px] sm:text-[11px] flex items-center justify-center font-cairo">١</span>
+                                    <h3 class="font-amiri text-[11px] sm:text-lg lg:text-xl text-gold-400 font-bold leading-tight">الجبين</h3>
+                                </div>
+                                <p class="font-amiri text-[9px] sm:text-sm lg:text-base text-gold-200 leading-snug sm:leading-relaxed">جبينٌ كأنَّ الفجرَ خطَّ فيهِ بهاءَهُ ♡</p>
+                            </div>
+
+                            <div id="card-cheeks" onclick="highlightFeature('cheeks')" class="poetic-feature-card cursor-pointer rounded-xl sm:rounded-2xl p-1.5 sm:p-3.5 bg-burgundy-950/90 border border-gold-500/45 text-right backdrop-blur-sm">
+                                <div class="flex items-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
+                                    <span class="w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0 rounded-full bg-gold-500/25 border border-gold-400/70 text-gold-300 text-[8px] sm:text-[11px] flex items-center justify-center font-cairo">٣</span>
+                                    <h3 class="font-amiri text-[11px] sm:text-lg lg:text-xl text-gold-400 font-bold leading-tight">الوجنتان</h3>
+                                </div>
+                                <p class="font-amiri text-[9px] sm:text-sm lg:text-base text-gold-200 leading-snug sm:leading-relaxed">وجهٌ كأنَّ البدرَ استعارَ منهُ ضياءَهُ ♡</p>
+                            </div>
+
+                            <div id="card-hair" onclick="highlightFeature('hair')" class="poetic-feature-card cursor-pointer rounded-xl sm:rounded-2xl p-1.5 sm:p-3.5 bg-burgundy-950/90 border border-gold-500/45 text-right backdrop-blur-sm">
+                                <div class="flex items-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
+                                    <span class="w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0 rounded-full bg-gold-500/25 border border-gold-400/70 text-gold-300 text-[8px] sm:text-[11px] flex items-center justify-center font-cairo">٥</span>
+                                    <h3 class="font-amiri text-[11px] sm:text-lg lg:text-xl text-gold-400 font-bold leading-tight">الشعر</h3>
+                                </div>
+                                <p class="font-amiri text-[9px] sm:text-sm lg:text-base text-gold-200 leading-snug sm:leading-relaxed">جدائلُ ليلٍ يغفو بها عِطرُ الصَّبا ♡</p>
+                            </div>
+                        </div>
+
+                        <!-- Center Portrait Photo Frame (Untouched Photo + Draggable Golden Dots) -->
+                        <div class="col-span-6 flex flex-col items-center">
+                            <div id="portrait-frame" class="relative w-full max-w-[330px] aspect-[3/4] rounded-2xl sm:rounded-3xl p-[2px] sm:p-[2.5px] bg-gradient-to-b from-gold-300 via-gold-500/60 to-gold-400 shadow-[0_18px_45px_rgba(0,0,0,0.65)]">
+                                <div id="portrait-inner" class="relative w-full h-full rounded-[14px] sm:rounded-[21px] overflow-hidden bg-gradient-to-b from-[#4a1121] to-[#24070f] flex items-center justify-center">
+
+                                    <!-- Real Untouched Portrait Image -->
+                                    <img id="portrait-photo" src="portrait.jpg" alt="صورة حنون" class="w-full h-full object-cover object-center pointer-events-none select-none" onerror="if(this.dataset.step==='1'){this.dataset.step='2';this.src='portrait.jpg.jpeg';}else if(this.dataset.step!=='2'){this.dataset.step='1';this.src='portrait.jpeg';}else{this.classList.add('hidden');document.getElementById('portrait-placeholder').classList.remove('hidden');}" />
+
+                                    <!-- Clean Silhouette Fallback -->
+                                    <div id="portrait-placeholder" class="hidden flex flex-col items-center justify-center text-center px-3 sm:px-6 pointer-events-none select-none">
+                                        <svg class="w-16 h-16 sm:w-24 sm:h-24 text-gold-400/35 mb-2 sm:mb-4" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/>
+                                        </svg>
+                                        <p class="font-amiri text-sm sm:text-xl text-gold-300/85">حَنُون ♡</p>
+                                    </div>
+
+                                    <!-- Pulsing Golden Hotspot Dots -->
+                                    <button type="button" id="dot-forehead" onclick="highlightFeature('forehead')" style="top: 23%; left: 50%;" class="portrait-dot w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-gold-500/90 border-[1.5px] sm:border-2 border-gold-200 text-burgundy-950 font-cairo font-bold text-[9px] sm:text-xs flex items-center justify-center z-30" title="الجبين">١</button>
+                                    <button type="button" id="dot-eyes" onclick="highlightFeature('eyes')" style="top: 37%; left: 40%;" class="portrait-dot w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-gold-500/90 border-[1.5px] sm:border-2 border-gold-200 text-burgundy-950 font-cairo font-bold text-[9px] sm:text-xs flex items-center justify-center z-30" title="العينان">٢</button>
+                                    <button type="button" id="dot-cheeks" onclick="highlightFeature('cheeks')" style="top: 47%; left: 62%;" class="portrait-dot w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-gold-500/90 border-[1.5px] sm:border-2 border-gold-200 text-burgundy-950 font-cairo font-bold text-[9px] sm:text-xs flex items-center justify-center z-30" title="الوجنتان">٣</button>
+                                    <button type="button" id="dot-smile" onclick="highlightFeature('smile')" style="top: 57%; left: 50%;" class="portrait-dot w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-gold-500/90 border-[1.5px] sm:border-2 border-gold-200 text-burgundy-950 font-cairo font-bold text-[9px] sm:text-xs flex items-center justify-center z-30" title="الابتسامة">٤</button>
+                                    <button type="button" id="dot-hair" onclick="highlightFeature('hair')" style="top: 66%; left: 72%;" class="portrait-dot w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-gold-500/90 border-[1.5px] sm:border-2 border-gold-200 text-burgundy-950 font-cairo font-bold text-[9px] sm:text-xs flex items-center justify-center z-30" title="الشعر">٥</button>
+                                    <button type="button" id="dot-soul" onclick="highlightFeature('soul')" style="top: 80%; left: 50%;" class="portrait-dot w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-gold-500/90 border-[1.5px] sm:border-2 border-gold-200 text-burgundy-950 font-cairo font-bold text-[9px] sm:text-xs flex items-center justify-center z-30" title="الروح">٦</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Left Side Cards (RTL third column: العينان، الابتسامة، الروح) -->
+                        <div class="col-span-3 flex flex-col justify-between gap-3 sm:gap-6">
+                            <div id="card-eyes" onclick="highlightFeature('eyes')" class="poetic-feature-card cursor-pointer rounded-xl sm:rounded-2xl p-1.5 sm:p-3.5 bg-burgundy-950/90 border border-gold-500/45 text-right backdrop-blur-sm">
+                                <div class="flex items-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
+                                    <span class="w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0 rounded-full bg-gold-500/25 border border-gold-400/70 text-gold-300 text-[8px] sm:text-[11px] flex items-center justify-center font-cairo">٢</span>
+                                    <h3 class="font-amiri text-[11px] sm:text-lg lg:text-xl text-gold-400 font-bold leading-tight">العينان</h3>
+                                </div>
+                                <p class="font-amiri text-[9px] sm:text-sm lg:text-base text-gold-200 leading-snug sm:leading-relaxed">وفي عينيكِ ليلٌ لو تاهَ فيهِ العقلُ يُعذَرُ ♡</p>
+                            </div>
+
+                            <div id="card-smile" onclick="highlightFeature('smile')" class="poetic-feature-card cursor-pointer rounded-xl sm:rounded-2xl p-1.5 sm:p-3.5 bg-burgundy-950/90 border border-gold-500/45 text-right backdrop-blur-sm">
+                                <div class="flex items-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
+                                    <span class="w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0 rounded-full bg-gold-500/25 border border-gold-400/70 text-gold-300 text-[8px] sm:text-[11px] flex items-center justify-center font-cairo">٤</span>
+                                    <h3 class="font-amiri text-[11px] sm:text-lg lg:text-xl text-gold-400 font-bold leading-tight">الابتسامة</h3>
+                                </div>
+                                <p class="font-amiri text-[9px] sm:text-sm lg:text-base text-gold-200 leading-snug sm:leading-relaxed">تبتسمينَ فيُورقُ في الروحِ ربيعُ الحَياةِ ♡</p>
+                            </div>
+
+                            <div id="card-soul" onclick="highlightFeature('soul')" class="poetic-feature-card cursor-pointer rounded-xl sm:rounded-2xl p-1.5 sm:p-3.5 bg-burgundy-950/90 border border-gold-500/45 text-right backdrop-blur-sm">
+                                <div class="flex items-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
+                                    <span class="w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0 rounded-full bg-gold-500/25 border border-gold-400/70 text-gold-300 text-[8px] sm:text-[11px] flex items-center justify-center font-cairo">٦</span>
+                                    <h3 class="font-amiri text-[11px] sm:text-lg lg:text-xl text-gold-400 font-bold leading-tight">الروح</h3>
+                                </div>
+                                <p class="font-amiri text-[9px] sm:text-sm lg:text-base text-gold-200 leading-snug sm:leading-relaxed">وروحٌ تفيضُ رِقَّةً وحنانًا كاسمِها ♡</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. POETRY SECTION (كلمات تشبه نقاء قلبك)
+        =========================================== -->
+        <section id="poetry-section" class="max-w-4xl mx-auto px-5 sm:px-6 mb-24 scroll-mt-20">
+            <div class="text-center mb-12">
+                <h2 class="font-amiri text-3xl sm:text-4xl text-gold-300 font-bold mb-2">كلمات تشبه نقاء قلبك</h2>
+                <p class="font-cairo text-sm text-gold-300/70">وجمال وجودكِ في أيامي</p>
+            </div>
+
+            <div class="relative p-[2px] rounded-3xl bg-gradient-to-br from-gold-300/70 via-gold-500/30 to-gold-400/60 shadow-[0_20px_48px_rgba(0,0,0,0.55)]">
+                <div class="rounded-[22px] bg-gradient-to-b from-[#3a0d19] to-[#24070f] p-7 sm:p-11 relative overflow-hidden">
+                    <div class="absolute top-4 right-4 w-9 h-9 border-t-2 border-r-2 border-gold-400/55 rounded-tr-xl"></div>
+                    <div class="absolute top-4 left-4 w-9 h-9 border-t-2 border-l-2 border-gold-400/55 rounded-tl-xl"></div>
+                    <div class="absolute bottom-4 right-4 w-9 h-9 border-b-2 border-r-2 border-gold-400/55 rounded-br-xl"></div>
+                    <div class="absolute bottom-4 left-4 w-9 h-9 border-b-2 border-l-2 border-gold-400/55 rounded-bl-xl"></div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-stretch">
+                        <!-- Poem 1 -->
+                        <article class="flex flex-col justify-between text-center px-2">
+                            <div class="text-gold-400/45 text-4xl font-amiri leading-none mb-3">❝</div>
+                            <div id="display-poem-1" class="font-amiri text-xl sm:text-[23px] text-gold-200 leading-[2.2] whitespace-pre-line mb-5"></div>
+                            <div class="flex items-center justify-center gap-3 mt-auto">
+                                <div class="h-[1px] w-12 bg-gold-500/45"></div>
+                                <span class="text-gold-400 text-xs">✦</span>
+                                <div class="h-[1px] w-12 bg-gold-500/45"></div>
+                            </div>
+                        </article>
+
+                        <!-- Poem 2 -->
+                        <article class="flex flex-col justify-between text-center px-2 md:border-r md:border-gold-500/20 md:pr-10 pt-8 md:pt-0 border-t md:border-t-0 border-gold-500/20">
+                            <div class="text-gold-400/45 text-4xl font-amiri leading-none mb-3">❝</div>
+                            <div id="display-poem-2" class="font-amiri text-xl sm:text-[23px] text-gold-200 leading-[2.2] whitespace-pre-line mb-5"></div>
+                            <div class="flex items-center justify-center gap-3 mt-auto">
+                                <div class="h-[1px] w-12 bg-gold-500/45"></div>
+                                <span class="text-gold-400 text-xs">✦</span>
+                                <div class="h-[1px] w-12 bg-gold-500/45"></div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             4. MEMORIES GALLERY (معرض الذكريات)
+        =========================================== -->
+        <section id="gallery-section" class="max-w-5xl mx-auto px-5 sm:px-6 mb-24 scroll-mt-20">
+            <div class="text-center mb-12">
+                <p class="font-serif-en text-[11px] tracking-[0.3em] text-gold-400/80 uppercase mb-1" dir="ltr">My Favorite Archive</p>
+                <h2 class="font-amiri text-3xl sm:text-4xl text-gold-300 font-bold mb-2">أرشيف فوني المفضل.. كله أنتِ! 📱</h2>
+            </div>
+
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10">
+                <!-- Rendered via JS -->
+            </div>
+        </section>
+
+        <!-- ==========================================
+             5. HEART CAPSULE (كبسولة رسائل من القلب)
+        =========================================== -->
+        <section id="capsule-section" class="max-w-4xl mx-auto px-5 sm:px-6 mb-24 scroll-mt-20">
+            <div class="text-center mb-12">
+                <p class="font-serif-en text-[11px] tracking-[0.3em] text-gold-400/80 uppercase mb-1" dir="ltr">Message Capsule</p>
+                <h2 class="font-amiri text-3xl sm:text-4xl text-gold-300 font-bold mb-2">كبسولة رسائل من القلب 💌</h2>
+                <p class="font-cairo text-sm text-gold-300/70">اضغطي على كل كبسولة لتفتحي رسالتكِ ✨</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Capsule Card 1 -->
+                <div class="flip-card h-44" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-gradient-to-br from-[#4a1121] to-[#24070f] border border-gold-500/45 shadow-xl flex flex-col items-center justify-center p-6 text-center">
+                            <span class="text-3xl mb-2">🕊️</span>
+                            <h3 class="font-amiri text-2xl text-gold-300 font-bold">رسالة طمأنينة</h3>
+                            <span class="text-[11px] text-gold-400/65 mt-2 font-cairo">اضغطي لفتح الرسالة</span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-[#5e172a] to-[#3a0d19] border border-gold-400/80 shadow-xl flex items-center justify-center p-6 text-center">
+                            <p class="font-cairo text-sm sm:text-base text-gold-200 leading-relaxed">
+                                مهما صارت الأيام ثقيلة، تذكري إنك أقوى مما تتوقعي، وإنه دائماً في ناس بتحبك وبتدعي لك من قلبها.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Capsule Card 2 -->
+                <div class="flip-card h-44" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-gradient-to-br from-[#4a1121] to-[#24070f] border border-gold-500/45 shadow-xl flex flex-col items-center justify-center p-6 text-center">
+                            <span class="text-3xl mb-2">✨</span>
+                            <h3 class="font-amiri text-2xl text-gold-300 font-bold">نصيحة للعام الجديد</h3>
+                            <span class="text-[11px] text-gold-400/65 mt-2 font-cairo">اضغطي لفتح الرسالة</span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-[#5e172a] to-[#3a0d19] border border-gold-400/80 shadow-xl flex items-center justify-center p-6 text-center">
+                            <p class="font-cairo text-sm sm:text-base text-gold-200 leading-relaxed">
+                                لا تتنازلي أبداً عن الأشياء اللي بتفرحك، واختاري دايماً راحة بالك وقلبك قبل كل شي.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Capsule Card 3 -->
+                <div class="flip-card h-44" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-gradient-to-br from-[#4a1121] to-[#24070f] border border-gold-500/45 shadow-xl flex flex-col items-center justify-center p-6 text-center">
+                            <span class="text-3xl mb-2">🤍</span>
+                            <h3 class="font-amiri text-2xl text-gold-300 font-bold">شكر من القلب</h3>
+                            <span class="text-[11px] text-gold-400/65 mt-2 font-cairo">اضغطي لفتح الرسالة</span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-[#5e172a] to-[#3a0d19] border border-gold-400/80 shadow-xl flex items-center justify-center p-6 text-center">
+                            <p class="font-cairo text-sm sm:text-base text-gold-200 leading-relaxed">
+                                شكراً لأنك كنتِ دايماً الشخص اللي بيهوّن عليّ كل شي بضحكتك وروحك الحلوة.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Capsule Card 4 -->
+                <div class="flip-card h-44" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-gradient-to-br from-[#4a1121] to-[#24070f] border border-gold-500/45 shadow-xl flex flex-col items-center justify-center p-6 text-center">
+                            <span class="text-3xl mb-2">🤞</span>
+                            <h3 class="font-amiri text-2xl text-gold-300 font-bold">وعد صغير</h3>
+                            <span class="text-[11px] text-gold-400/65 mt-2 font-cairo">اضغطي لفتح الرسالة</span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-[#5e172a] to-[#3a0d19] border border-gold-400/80 shadow-xl flex items-center justify-center p-6 text-center">
+                            <p class="font-cairo text-sm sm:text-base text-gold-200 leading-relaxed">
+                                وعد تضل رسايلنا وضحكاتنا ومواقفنا دايماً محفوظة، وأكون جنبك في كل خطوة جديدة.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             6. SURPRISE NOTE (مفاجأة النهاية)
+        =========================================== -->
+        <section id="surprise-section" class="max-w-xl mx-auto px-6 mb-20 text-center scroll-mt-20">
+            <div class="p-8 sm:p-10 rounded-3xl bg-burgundy-900/75 border border-gold-500/35 shadow-2xl">
+                <p class="font-serif-en text-[11px] tracking-[0.28em] text-gold-400/80 uppercase mb-2" dir="ltr">One Last Thing</p>
+                <h2 class="font-amiri text-2xl sm:text-3xl text-gold-300 font-bold mb-6">مفاجأة النهاية</h2>
+
+                <button onclick="openSurpriseModal()" class="px-8 py-4 rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-500 hover:from-gold-400 hover:to-gold-300 text-burgundy-950 font-cairo font-bold text-base shadow-[0_0_25px_rgba(212,175,55,0.4)] hover:scale-105 active:scale-95 transition-all duration-300">
+                    اضغطي هنا للمفاجأة 🎁
+                </button>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center px-6 pt-8 border-t border-gold-500/15 max-w-xl mx-auto">
+            <p class="font-script text-3xl text-gold-400 mb-1" dir="ltr">cheers to you</p>
+            <p class="font-cairo text-xs text-gold-300/55">صُنع بكل حب للاحتفال بيوم ميلادكِ ✨</p>
+        </footer>
+    </main>
+
+    <!-- Surprise Modal -->
+    <div id="surprise-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl p-[2px] bg-gradient-to-br from-gold-300 via-gold-500 to-gold-400 shadow-2xl animate-reveal">
+            <div class="rounded-[22px] bg-burgundy-900 p-7 sm:p-8 text-center relative">
+                <button onclick="closeSurpriseModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full hover:bg-burgundy-800 text-gold-300 flex items-center justify-center transition">✕</button>
+                <div class="text-5xl mb-3">🕯️✨</div>
+                <h3 class="font-amiri text-2xl sm:text-3xl text-gold-400 font-bold mb-4">لحظة أخيرة قبل ما تقفلي 🕯️</h3>
+                <p class="font-amiri text-lg sm:text-xl text-gold-200 leading-[2] mb-4 whitespace-pre-line">قبل ما تقفلي الصفحة.. غمّضي عيونك ثانية واطلبي أمنية لعامكِ الجديد.
+يا رب تكون سنة يزهر فيها كل شي حلو بقلبك، وتبقين دايمًا قريبة من الطمأنينة والضحكة اللي تشبهك.
+
+الموقع خلص بس الهدية ما خلصت.. في هدية على أرض الواقع حتعجبك ♡</p>
+                <p class="font-amiri text-base text-gold-300/90 mb-7">— سيمي ♡</p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="triggerConfettiBurst()" class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-500 hover:from-gold-400 hover:to-gold-300 text-burgundy-950 font-cairo font-bold text-sm shadow-lg transition active:scale-95">
+                        إعادة الاحتفال ✨
+                    </button>
+                    <button onclick="closeSurpriseModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-full border border-gold-400/50 text-gold-300 hover:bg-burgundy-800 font-cairo font-bold text-sm transition active:scale-95">
+                        إغلاق ♡
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[70] px-6 py-3 rounded-full bg-burgundy-800 border border-gold-400 text-gold-200 text-sm font-cairo shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-10px]">
+        تم حفظ التغييرات بنجاح ✨
+    </div>
+
+    <!-- Direct MP3 Audio Player (No Ads!) -->
+    <audio id="bg-music" src="song.mp3" preload="auto" loop></audio>
+    <button id="music-toggle-btn" onclick="toggleMusic()" class="fixed bottom-5 right-5 z-40 opacity-0 pointer-events-none flex items-center gap-2 px-4 py-2.5 rounded-full bg-burgundy-900/90 hover:bg-burgundy-800 border border-gold-400/70 text-gold-200 shadow-[0_8px_24px_rgba(0,0,0,0.6)] backdrop-blur-md transition-all duration-300 active:scale-95" title="تشغيل/إيقاف الأغنية">
+        <span id="music-icon" class="text-base">🎵</span>
+        <span id="music-label" class="font-cairo text-xs font-semibold">يدوم الأمان</span>
+    </button>
+
+    <script>
+        // ==========================================
+        // DEFAULT DATA (NEW STORAGE KEY: hanoon_birthday_v10)
+        // ==========================================
+        const STORAGE_KEY = "hanoon_birthday_v10";
+
+        const DEFAULT_DOT_POSITIONS = {
+            forehead: { top: 23, left: 50 },
+            eyes: { top: 37, left: 40 },
+            cheeks: { top: 47, left: 62 },
+            smile: { top: 57, left: 50 },
+            hair: { top: 66, left: 72 },
+            soul: { top: 80, left: 50 }
+        };
+
+        const DEFAULT_DATA = {
+            password: "Love",
+            signature: "سيمي ♡",
+            portraitImage: "",
+            dotPositions: JSON.parse(JSON.stringify(DEFAULT_DOT_POSITIONS)),
+            welcomeMessage: `إلى حنون،
+
+يمكن تكون مجرد صفحة على الإنترنت، بس وراها أشياء كثيرة حلوة حبيت أجمعها إلك.
+
+عملتلك هالمكان الصغير عشان يكون فيه جزء من ذكرياتنا، وضحكاتنا، وكل التفاصيل الحلوة اللي بتستاهل تنحفظ.
+
+قبل ما تكملي، عندك مهمة صغيرة.. أدخلي كلمة السر وافتحي هديتك. ♡`,
+            letter: `إلى أغلى Hanoon،
+
+كل عام وأنتِ بخير يا أجمل صدفة وأحلى نعمة في حياتي!
+في يوم ميلادك، حبيت أقولك شكراً على كل لحظة حلوة، على كل ضحكة طالعة من القلب، وعلى وقفتك جنبي في كل الأوقات. أنتِ مو بس صاحبتي، أنتِ أختي والجزء الألطف في أيامي.
+
+يا رب السنة الجديدة تكون مليانة فرح، نجاح، وراحة بال تشبه قلبك الطيب، وتتحقق فيها كل أحلامك وأكثر.
+
+أحبك دائماً وأبداً ❤️`,
+            deepLetter: `في بعض الأيام تمرّ الحياة عادية، ثم يأتي شخصٌ ما ليغيّر إيقاعها كله دون أن يطلب إذنًا؛ وأنتِ كنتِ ذلك التحوّل اللطيف في أيامي. في يوم ميلادكِ، لا أريد أن أكتفي بعبارة «كل عام وأنتِ بخير»، لأنكِ تستحقين كلامًا يشبه العمق الذي تركتِه في قلبي.
+
+أريدكِ أن تعرفي أن وجودكِ ليس مجرد صداقة عابرة، ولا مجرّد ضحكات تُقال وتُنسى. أنتِ المساحة الآمنة التي أستطيع أن أكون فيها على طبيعتي تمامًا، واليد التي تمتدّ دون تردّد حين يثقل الوقت، والصوت الذي يذكّرني دائمًا بأن الأشياء الجميلة ما زالت ممكنة.
+
+شكراً لكل مرة خفّفتِ فيها عني بكلمة بسيطة، ولكل مرة حملتِ فيها تعبي معي وكأنه تعبكِ، ولكل تلك التفاصيل الصغيرة التي قد لا تنتبهين لها، لكنها كانت دائمًا تصنع فرقًا كبيرًا في يومي.
+
+مع بداية عامكِ الجديد، أتمنى لكِ أكثر من مجرد سعادة عابرة؛ أتمنى لكِ طمأنينة تسكن روحكِ، وأيامًا تُشبه نقاء قلبكِ، وأشخاصًا يقدّرونكِ بقدر ما تستحقين. أتمنى أن تتفتح أمامكِ الأبواب التي تنتظرينها، وأن تبقَي دائمًا كما أنتِ: صادقة، دافئة، واستثنائية.
+
+مهما كبرت الأيام ومهما أخذتنا الحياة في طرقها، تبقين أنتِ من الأشياء الثابتة الجميلة التي أشكر الله عليها كل يوم.`,
+            poem1: `لو كان للامتنانِ صوتٌ،
+لكان اسمُكِ أولَ ما ينطقه،
+ولو كان للذكرياتِ بيتٌ،
+لكانت ضحكاتُنا تسكنُ فيه.
+فكوني بخيرٍ دائمًا،
+فأنتِ من الأشياءِ الجميلة
+التي لا أريدُ للحياةِ أن تأخذها مني`,
+            poem2: `ليس كلُّ جميلٍ يُهدى إلينا يُغلَّف بورق،
+فبعضُ الهدايا تأتي على هيئة إنسان،
+يترك في أيامنا أثرًا لا يُمحى،
+ويجعل للأوقات العادية معنى مختلفًا`,
+            memories: [
+                { id: 1, image: "WhatsApp Image 2026-12-25 at 1.47.54 PM.jpeg", caption: "", tilt: "-1.2deg" },
+                { id: 2, image: "WhatsApp Image 2026-12-25 at 1.47.05 PM.jpeg", caption: "", tilt: "1.2deg" },
+                { id: 3, image: "WhatsApp Image 2026-12-25 at 1.46.50 PM (1).jpeg", caption: "", tilt: "1deg" },
+                { id: 4, image: "WhatsApp Image 2026-12-25 at 1.46.50 PM.jpeg", caption: "", tilt: "-1deg" }
+            ]
+        };
+
+        let siteData = loadData();
+        let tempMemories = [];
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    return {
+                        ...DEFAULT_DATA,
+                        ...parsed,
+                        dotPositions: { ...DEFAULT_DOT_POSITIONS, ...(parsed.dotPositions || {}) },
+                        memories: Array.isArray(parsed.memories) && parsed.memories.length ? parsed.memories : DEFAULT_DATA.memories
+                    };
+                }
+            } catch (e) {
+                console.warn("localStorage unavailable, using defaults:", e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveDataToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(siteData));
+            } catch (e) {
+                showToast("تنبيه: حجم الصور كبير على التخزين المحلي ⚠️");
+            }
+        }
+
+        function renderSiteContent() {
+            document.getElementById("display-welcome").textContent = siteData.welcomeMessage;
+            document.getElementById("display-letter").textContent = siteData.letter;
+            document.getElementById("display-deep-letter").textContent = siteData.deepLetter;
+            document.getElementById("display-signature").textContent = siteData.signature || "سيمي ♡";
+            document.getElementById("display-poem-1").textContent = siteData.poem1;
+            document.getElementById("display-poem-2").textContent = siteData.poem2;
+            renderPortraitPhoto();
+            applyDotPositions();
+            renderGallery();
+            requestAnimationFrame(updatePortraitArrows);
+        }
+
+        function renderPortraitPhoto() {
+            const img = document.getElementById("portrait-photo");
+            const placeholder = document.getElementById("portrait-placeholder");
+            const removeBtn = document.getElementById("remove-portrait-btn");
+            if (!img || !placeholder) return;
+
+            if (siteData.portraitImage) {
+                img.src = siteData.portraitImage;
+                img.classList.remove("hidden");
+                placeholder.classList.add("hidden");
+                if (removeBtn) removeBtn.classList.remove("hidden");
+            } else {
+                img.dataset.step = "";
+                img.src = "portrait.jpg";
+                img.classList.remove("hidden");
+                placeholder.classList.add("hidden");
+                if (removeBtn) removeBtn.classList.add("hidden");
+            }
+            setTimeout(updatePortraitArrows, 80);
+        }
+
+        function handlePortraitUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                siteData.portraitImage = e.target.result;
+                saveDataToStorage();
+                renderPortraitPhoto();
+                showToast("تم إضافة صورتها الأصلية بنجاح ✨");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removePortraitPhoto() {
+            siteData.portraitImage = "";
+            saveDataToStorage();
+            renderPortraitPhoto();
+            showToast("تمت إزالة الصورة");
+        }
+
+        // Apply saved dot positions & redraw dynamic arrows
+        function applyDotPositions() {
+            const positions = siteData.dotPositions || DEFAULT_DOT_POSITIONS;
+            Object.keys(DEFAULT_DOT_POSITIONS).forEach(key => {
+                const dot = document.getElementById(`dot-${key}`);
+                if (dot && positions[key]) {
+                    dot.style.top = `${positions[key].top}%`;
+                    dot.style.left = `${positions[key].left}%`;
+                }
+            });
+            updatePortraitArrows();
+        }
+
+        function resetDotPositions() {
+            siteData.dotPositions = JSON.parse(JSON.stringify(DEFAULT_DOT_POSITIONS));
+            saveDataToStorage();
+            applyDotPositions();
+            showToast("تمت إعادة ترتيب الأسهم ✓");
+        }
+
+        // Dynamically calculate curved SVG arrows from each dot to its corresponding card
+        function updatePortraitArrows() {
+            const stage = document.getElementById("portrait-stage");
+            const svg = document.getElementById("portrait-arrows-svg");
+            if (!stage || !svg) return;
+
+            const stageRect = stage.getBoundingClientRect();
+            if (stageRect.width === 0 || stageRect.height === 0) return;
+
+            svg.setAttribute("viewBox", `0 0 ${stageRect.width} ${stageRect.height}`);
+
+            const rightSideKeys = ["forehead", "cheeks", "hair"]; // RTL right column -> arrow points left to card's left edge
+            const leftSideKeys = ["eyes", "smile", "soul"];      // RTL left column -> arrow points right to card's right edge
+
+            const drawCurve = (key, isRightCard) => {
+                const dot = document.getElementById(`dot-${key}`);
+                const card = document.getElementById(`card-${key}`);
+                const path = document.getElementById(`arrow-${key}`);
+                if (!dot || !card || !path) return;
+
+                const dotRect = dot.getBoundingClientRect();
+                const cardRect = card.getBoundingClientRect();
+
+                const startX = dotRect.left + dotRect.width / 2 - stageRect.left;
+                const startY = dotRect.top + dotRect.height / 2 - stageRect.top;
+
+                // Connect to the inner edge of the poetic card facing the photo
+                const endX = isRightCard
+                    ? cardRect.left - stageRect.left + 2
+                    : cardRect.right - stageRect.left - 2;
+                const endY = cardRect.top + cardRect.height / 2 - stageRect.top;
+
+                const midX = startX + (endX - startX) * 0.55;
+                const curveOffset = (startY - endY) * 0.25;
+                const ctrlY = (startY + endY) / 2 - curveOffset;
+
+                path.setAttribute("d", `M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${midX.toFixed(1)} ${ctrlY.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`);
+            };
+
+            rightSideKeys.forEach(k => drawCurve(k, true));
+            leftSideKeys.forEach(k => drawCurve(k, false));
+        }
+
+        // Enable click/touch dragging of golden dots with real-time arrow updates
+        function initDraggableDots() {
+            const container = document.getElementById("portrait-inner");
+            if (!container) return;
+
+            Object.keys(DEFAULT_DOT_POSITIONS).forEach(key => {
+                const dot = document.getElementById(`dot-${key}`);
+                if (!dot) return;
+
+                let isDragging = false;
+                let moved = false;
+
+                const onPointerDown = (e) => {
+                    isDragging = true;
+                    moved = false;
+                    dot.setPointerCapture(e.pointerId);
+                    highlightFeature(key);
+                };
+
+                const onPointerMove = (e) => {
+                    if (!isDragging) return;
+                    moved = true;
+                    const rect = container.getBoundingClientRect();
+                    let leftPct = ((e.clientX - rect.left) / rect.width) * 100;
+                    let topPct = ((e.clientY - rect.top) / rect.height) * 100;
+
+                    leftPct = Math.max(5, Math.min(95, leftPct));
+                    topPct = Math.max(5, Math.min(95, topPct));
+
+                    dot.style.left = `${leftPct}%`;
+                    dot.style.top = `${topPct}%`;
+
+                    if (!siteData.dotPositions) {
+                        siteData.dotPositions = JSON.parse(JSON.stringify(DEFAULT_DOT_POSITIONS));
+                    }
+                    siteData.dotPositions[key] = { left: leftPct, top: topPct };
+                    updatePortraitArrows();
+                };
+
+                const onPointerUp = (e) => {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    dot.releasePointerCapture(e.pointerId);
+                    if (moved) {
+                        saveDataToStorage();
+                        showToast(`تم حفظ مكان النقطة (${key})`);
+                    }
+                };
+
+                dot.addEventListener("pointerdown", onPointerDown);
+                dot.addEventListener("pointermove", onPointerMove);
+                dot.addEventListener("pointerup", onPointerUp);
+                dot.addEventListener("pointercancel", onPointerUp);
+            });
+        }
+
+        function highlightFeature(key) {
+            const keys = ["forehead", "eyes", "cheeks", "smile", "hair", "soul"];
+            keys.forEach(k => {
+                const isActive = (k === key);
+                const dot = document.getElementById(`dot-${k}`);
+                const card = document.getElementById(`card-${k}`);
+                const arrow = document.getElementById(`arrow-${k}`);
+
+                if (dot) dot.classList.toggle("active", isActive);
+                if (card) card.classList.toggle("active", isActive);
+                if (arrow) arrow.classList.toggle("active", isActive);
+            });
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById("gallery-grid");
+            grid.innerHTML = "";
+
+            siteData.memories.forEach((mem, idx) => {
+                const tilt = mem.tilt || (idx % 2 === 0 ? "-1deg" : "1deg");
+                const card = document.createElement("article");
+                card.className = "memory-card rounded-2xl p-3.5 sm:p-4 flex flex-col";
+                card.style.transform = `rotate(${tilt})`;
+
+                const fallbackUrl = `https://placehold.co/600x450/4a1121/f3e5ab?text=Hanoon+${idx + 1}`;
+                const rawPath = mem.image || "";
+                const safeSrc = rawPath.startsWith("http") || rawPath.startsWith("data:") ? rawPath : encodeURI(rawPath);
+                const altExt = rawPath.endsWith(".jpeg") ? encodeURI(rawPath.replace(/\.jpeg$/i, ".jpg")) : encodeURI(rawPath.replace(/\.jpg$/i, ".jpeg"));
+
+                card.innerHTML = `
+                    <div class="relative group w-full aspect-[4/3] rounded-xl overflow-hidden border border-gold-500/30 bg-burgundy-950">
+                        <img src="${safeSrc}" alt="ذكرى ${idx + 1}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                             onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='${altExt}';}else{this.src='${fallbackUrl}';}">
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function handleGalleryCardUpload(event, idx) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                siteData.memories[idx].image = e.target.result;
+                saveDataToStorage();
+                renderGallery();
+                showToast("تم تحديث الصورة بنجاح ✨");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==========================================
+        // LOCK SCREEN & CASE-INSENSITIVE PASSWORD LOGIC
+        // ==========================================
+        const unlockForm = document.getElementById("unlock-form");
+        const passwordInput = document.getElementById("password-input");
+        const errorMsg = document.getElementById("error-msg");
+        const lockScreen = document.getElementById("lock-screen");
+        const mainContent = document.getElementById("main-content");
+        const envelopeWrapper = document.getElementById("envelope-wrapper");
+        const floatingControls = document.getElementById("floating-controls");
+        const musicBtn = document.getElementById("music-toggle-btn");
+        const musicIcon = document.getElementById("music-icon");
+        const bgMusic = document.getElementById("bg-music");
+        const MUSIC_START_TIME = 45; // عدّلي هذا الرقم بالثواني إذا بدأ مقطع "تغيب.. تضلم" في وقت مختلف
+        let isMusicPlaying = false;
+
+        function startMusicFromSegment() {
+            if (!bgMusic) return;
+            try {
+                bgMusic.currentTime = MUSIC_START_TIME;
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    if (musicIcon) musicIcon.textContent = "🔊";
+                }).catch(() => {
+                    isMusicPlaying = false;
+                    if (musicIcon) musicIcon.textContent = "🔇";
+                });
+            } catch (e) {}
+        }
+
+        function toggleMusic() {
+            if (!bgMusic) return;
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                isMusicPlaying = false;
+                if (musicIcon) musicIcon.textContent = "🔇";
+            } else {
+                if (bgMusic.currentTime < 1) {
+                    bgMusic.currentTime = MUSIC_START_TIME;
+                }
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    if (musicIcon) musicIcon.textContent = "🔊";
+                }).catch(() => {
+                    showToast("تأكدي من وجود ملف song.mp3 في نفس المجلد 🎵");
+                });
+            }
+        }
+
+        function toggleHint() {
+            document.getElementById("hint-text").classList.toggle("hidden");
+        }
+
+        unlockForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const entered = passwordInput.value.trim().toLowerCase();
+            const expected = (siteData.password || "Love").trim().toLowerCase();
+
+            if (entered === expected) {
+                errorMsg.style.opacity = "0";
+                envelopeWrapper.classList.add("envelope-open");
+                triggerConfettiBurst();
+                startMusicFromSegment();
+
+                setTimeout(() => {
+                    lockScreen.style.opacity = "0";
+                    lockScreen.style.pointerEvents = "none";
+                    document.body.classList.remove("locked");
+
+                    mainContent.classList.remove("opacity-0", "pointer-events-none");
+                    if (floatingControls) {
+                        floatingControls.classList.remove("opacity-0", "pointer-events-none");
+                    }
+                    if (musicBtn) {
+                        musicBtn.classList.remove("opacity-0", "pointer-events-none");
+                    }
+                    setTimeout(updatePortraitArrows, 150);
+                }, 650);
+            } else {
+                errorMsg.style.opacity = "1";
+                passwordInput.classList.remove("shake");
+                void passwordInput.offsetWidth;
+                passwordInput.classList.add("shake");
+                passwordInput.value = "";
+            }
+        });
+
+        function lockWebsiteAgain() {
+            closeEditModal();
+            passwordInput.value = "";
+            envelopeWrapper.classList.remove("envelope-open");
+            lockScreen.style.opacity = "1";
+            lockScreen.style.pointerEvents = "auto";
+            document.body.classList.add("locked");
+            mainContent.classList.add("opacity-0", "pointer-events-none");
+            if (floatingControls) {
+                floatingControls.classList.add("opacity-0", "pointer-events-none");
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ==========================================
+        // SURPRISE MODAL
+        // ==========================================
+        function openSurpriseModal() {
+            triggerConfettiBurst();
+            const modal = document.getElementById("surprise-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeSurpriseModal() {
+            const modal = document.getElementById("surprise-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        // ==========================================
+        // EDIT PANEL LOGIC
+        // ==========================================
+        function openEditModal() {
+            document.getElementById("edit-password").value = siteData.password;
+            document.getElementById("edit-welcome").value = siteData.welcomeMessage;
+            document.getElementById("edit-letter").value = siteData.letter;
+            document.getElementById("edit-signature").value = siteData.signature || "سيمي ♡";
+            document.getElementById("edit-poem-1").value = siteData.poem1;
+            document.getElementById("edit-poem-2").value = siteData.poem2;
+
+            tempMemories = JSON.parse(JSON.stringify(siteData.memories));
+            renderEditMemories();
+
+            const modal = document.getElementById("edit-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById("edit-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function renderEditMemories() {
+            const list = document.getElementById("edit-memories-list");
+            list.innerHTML = "";
+
+            tempMemories.forEach((mem, idx) => {
+                const item = document.createElement("div");
+                item.className = "p-4 rounded-2xl bg-burgundy-950/75 border border-gold-500/25 flex flex-col sm:flex-row gap-4 items-start sm:items-center";
+
+                item.innerHTML = `
+                    <div class="w-24 h-20 rounded-xl overflow-hidden bg-burgundy-900 border border-gold-500/35 shrink-0">
+                        <img src="${mem.image || 'https://placehold.co/200x150/4a1121/f3e5ab?text=Photo'}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1 w-full space-y-2">
+                        <input type="text" value="${mem.caption || ''}" placeholder="وصف الصورة"
+                            oninput="tempMemories[${idx}].caption = this.value"
+                            class="w-full px-3 py-1.5 rounded-lg bg-burgundy-900 border border-gold-500/30 text-gold-200 text-xs outline-none focus:border-gold-400">
+                        <div class="flex items-center gap-3 pt-1">
+                            <label class="cursor-pointer px-3 py-1 rounded-full bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/45 text-gold-300 text-[11px] transition">
+                                📷 رفع صورة
+                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, ${idx})">
+                            </label>
+                            <button onclick="removeMemoryCard(${idx})" class="text-rose-300/80 hover:text-rose-300 text-[11px] transition">
+                                حذف
+                            </button>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function handleImageUpload(event, idx) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                tempMemories[idx].image = e.target.result;
+                renderEditMemories();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleVideoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const videoEl = document.getElementById("heroVideo");
+            const fallbackEl = document.getElementById("video-fallback");
+            const objectURL = URL.createObjectURL(file);
+            videoEl.src = objectURL;
+            videoEl.classList.remove("hidden");
+            fallbackEl.classList.add("hidden");
+            videoEl.play().catch(() => {});
+            showToast("تم تشغيل الفيديو بنجاح ✨");
+        }
+
+        function setupVideoFallback() {
+            const videoEl = document.getElementById("heroVideo");
+            const fallbackEl = document.getElementById("video-fallback");
+            if (!videoEl || !fallbackEl) return;
+
+            videoEl.addEventListener("error", function () {
+                videoEl.classList.add("hidden");
+                fallbackEl.classList.remove("hidden");
+            });
+
+            videoEl.addEventListener("loadeddata", function () {
+                videoEl.classList.remove("hidden");
+                fallbackEl.classList.add("hidden");
+            });
+        }
+
+        function addMemoryCard() {
+            tempMemories.push({
+                id: Date.now(),
+                image: "https://placehold.co/600x450/4a1121/f3e5ab?text=New+Memory",
+                caption: "ذكرى جديدة جميلة ✨",
+                tilt: (tempMemories.length % 2 === 0 ? "-1deg" : "1deg")
+            });
+            renderEditMemories();
+        }
+
+        function removeMemoryCard(idx) {
+            tempMemories.splice(idx, 1);
+            renderEditMemories();
+        }
+
+        function saveChanges() {
+            siteData.password = document.getElementById("edit-password").value.trim() || "Love";
+            siteData.welcomeMessage = document.getElementById("edit-welcome").value;
+            siteData.letter = document.getElementById("edit-letter").value;
+            siteData.signature = document.getElementById("edit-signature").value.trim() || "سيمي ♡";
+            siteData.poem1 = document.getElementById("edit-poem-1").value;
+            siteData.poem2 = document.getElementById("edit-poem-2").value;
+            siteData.memories = tempMemories;
+
+            saveDataToStorage();
+            renderSiteContent();
+            closeEditModal();
+            showToast("تم حفظ التغييرات بنجاح ✨");
+        }
+
+        function resetToDefaults() {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            siteData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            renderSiteContent();
+            closeEditModal();
+            showToast("تمت إعادة الضبط للإعدادات الأصلية ✓");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.remove("opacity-0", "translate-y-[-10px]");
+            toast.classList.add("opacity-100", "translate-y-0");
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-[-10px]");
+                toast.classList.remove("opacity-100", "translate-y-0");
+            }, 2800);
+        }
+
+        // ==========================================
+        // GOLD SPARKLES & CONFETTI CANVAS
+        // ==========================================
+        const canvas = document.getElementById("sparkle-canvas");
+        const ctx = canvas.getContext("2d");
+        let dustParticles = [];
+        let confettiParticles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            updatePortraitArrows();
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function initDust() {
+            dustParticles = [];
+            for (let i = 0; i < 40; i++) {
+                dustParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.7 + 0.5,
+                    speedY: Math.random() * 0.35 + 0.1,
+                    opacity: Math.random() * 0.45 + 0.15,
+                    pulse: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function triggerConfettiBurst() {
+            const colors = ["#d4af37", "#f3e5ab", "#e2c567", "#e8a598", "#ffffff"];
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            for (let i = 0; i < 110; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 9 + 3;
+                confettiParticles.push({
+                    x: centerX,
+                    y: centerY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 3.5,
+                    size: Math.random() * 6 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    gravity: 0.18,
+                    life: 1,
+                    decay: Math.random() * 0.011 + 0.008,
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 10
+                });
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            dustParticles.forEach(p => {
+                p.y -= p.speedY;
+                p.pulse += 0.02;
+                if (p.y < -10) {
+                    p.y = canvas.height + 10;
+                    p.x = Math.random() * canvas.width;
+                }
+                const alpha = p.opacity + Math.sin(p.pulse) * 0.15;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(243, 229, 171, ${Math.max(0.05, alpha)})`;
+                ctx.fill();
+            });
+
+            for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                const c = confettiParticles[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy += c.gravity;
+                c.rotation += c.rotSpeed;
+                c.life -= c.decay;
+
+                if (c.life <= 0) {
+                    confettiParticles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                ctx.rotate((c.rotation * Math.PI) / 180);
+                ctx.globalAlpha = c.life;
+                ctx.fillStyle = c.color;
+                ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        window.onload = function () {
+            renderSiteContent();
+            initDraggableDots();
+            initDust();
+            animateCanvas();
+            setTimeout(updatePortraitArrows, 250);
+        };
+    </script>
+</body>
+</html>
